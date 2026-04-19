@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Project {
+  id      String   @id @default(cuid())
+  name    String
+  domains Domain[]
+}
+
+model Domain {
+  id        String   @id @default(cuid())
+  name      String
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  series    Series[]
+}
+
+model Series {
+  id          String       @id @default(cuid())
+  name        String
+  domainId    String
+  domain      Domain       @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  keyConcepts KeyConcept[]
+}
+
+model KeyConcept {
+  id          String    @id @default(cuid())
+  name        String
+  description String
+  seriesId    String
+  series      Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  articles    Article[]
+}
+
+model Article {
+  id           String     @id @default(cuid())
+  title        String
+  content      String
+  createdAt    DateTime   @default(now())
+  keyConceptId String
+  keyConcept   KeyConcept @relation(fields: [keyConceptId], references: [id], onDelete: Cascade)
+}
